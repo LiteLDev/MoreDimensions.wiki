@@ -359,29 +359,6 @@ class ChunkViewSource;
 class LevelChunk;
 class ChunkPos;
 
-template <>
-class DividedPos2d<4> {
-public:
-    int x;
-    int z;
-    DividedPos2d<4>() = default;
-    DividedPos2d<4>(DividedPos2d<4> const& other) {
-        x = other.x;
-        z = other.x;
-    }
-};
-
-template <>
-class buffer_span<ChunkPos> {
-public:
-    ChunkPos const* mBegin; // this+0x0
-    ChunkPos const* mEnd;   // this+0x8
-    buffer_span<ChunkPos>(buffer_span<ChunkPos> const& other) {
-        this->mBegin = other.mBegin;
-        this->mEnd   = other.mEnd;
-    }
-};
-
 // 依旧建议加一个命名空间避免冲突
 namespace flat_village_generator {
 
