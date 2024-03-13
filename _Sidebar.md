@@ -10,4 +10,4 @@
 
 ## Example
 
-* TODO
+* [FlatGeneratedVillages](https://github.com/LiteLDev/MoreDimensions/wiki/FlatGeneratedVillages)
