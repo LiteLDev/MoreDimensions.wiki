@@ -51,13 +51,14 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 * 把`Entry.h`和`Entry.cpp`两个文件里面的命名空间更改成`flat_gen_village`
 
 效果如下：
-![图1](images/Snipaste_2024-03-10_07-59-51.png)
+![图1](images/flat-gen-village/Snipaste_2024-03-10_07-59-51.png)
 
 ## 插件加载依赖配置
 
 由于本插件是依赖`more-dimensions`的，所以还得配置依赖，让我们写的插件加载比`more-dimensions`晚
 
 在插件的根目录下，你会看到`manifest.json`这个文件，里面的初始内容大概如下：
+
 ```
 {
     "name": "${pluginName}",
@@ -65,7 +66,9 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
     "type": "native"
 }
 ```
+
 把它改成
+
 ```
 {
     "name": "${pluginName}",
@@ -78,6 +81,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
     ]
 }
 ```
+
 除了`dependencies`之外，还有`description`，`author`，`version`的可选配置
 
 ## 配置xmake
@@ -85,25 +89,34 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 如果你的vs code还没有安装xmake插件，请先安装
 
 在文件列表里点击`xmake.lua`这个文件来，打开文件内容后，在里面添加`more-dimensions`依赖
+
 ```
 add_requires("moredimensions") -- add_requires("moredimensions x.x.x") 如果使用某版本
 ```
+
 这里不加版本参数，使用最新版本，然后把
+
 ```
 target("change-this") 
 ```
+
 改成
+
 ```
 target("FlatGenVillage") 
 ```
+
 在target分层下面添加
+
 ```
 add_packages("moredimensions")
 ```
+
 完成后，效果应该是这样的
-![图2](images/Snipaste_2024-03-09_20-01-39.png)
+![图2](images/flat-gen-village/Snipaste_2024-03-09_20-01-39.png)
 
 然后使用以下指令初次构建与下载依赖，等待时间可能会很长，可以先执行，然后跟着教程走，让其后台跑
+
 ```
 xmake
 ```
@@ -118,7 +131,7 @@ src/flat-gen-village/generator/FlatVillageGenerator.cpp
 src/flat-gen-village/dimension/FlatVillageDimension.h
 src/flat-gen-village/dimension/FlatVillageDimension.cpp
 ```
-![图3](images/Snipaste_2024-03-09_04-40-31.png)
+![图3](images/flat-gen-village/Snipaste_2024-03-09_04-40-31.png)
 
 ## Dimension部分
 
@@ -127,6 +140,7 @@ src/flat-gen-village/dimension/FlatVillageDimension.cpp
 在这里我们把其命名为`FlatVillageDimension`，现在我们根据多态创建一个这样的维度类
 
 首先，在`src/flat-gen-village/dimension/FlatVillageDimension.h`文件里输入以下内容
+
 ```
 #pragma once
 
@@ -139,7 +153,7 @@ namespace flat_village_dimension {
 class FlatVillageDimension :public Dimension {
 public:
     // 建议固定这样写，DimensionFactoryInfo类里面提供了Dimension实例化的基本数据，name就是维度名，多维度是维度名区分不同维度
-    FlatVillageDimension(std::string const& name, DimensionFactoryInfo const& info);
+    FlatVillageDimension(std::string const& name, ll::dimension::DimensionFactoryInfo const& info);
 
     // 多维度需要的一个方法，参数是你需要处理的数据，比如种子，这里不没有这样的需要，后面说原因
     static CompoundTag generateNewData();
@@ -177,7 +191,9 @@ public:
 
 }
 ```
+
 然后是实现的编写`src/flat-gen-village/dimension/FlatVillageDimension.cpp`
+
 ```
 #include "FlatVillageDimension.h"
 
@@ -276,6 +292,7 @@ bool FlatVillageDimension::hasPrecipitationFog() const { return true; }
 ## 注册新维度
 
 本教程是在开服事件中注册维度，我们把这部分写在`src/flat-gen-village/FlatGenVillage.cpp`，记住，实现尽量不要写在头文件`.h`中，所以这里是`.cpp`
+
 ```
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/server/ServerStartedEvent.h"
@@ -293,11 +310,14 @@ static bool reg = [] {
     return true;
 }();
 ```
+
 这里说明一下more-dimensions注册维度的api，这个addDimension的原型其实是这样的：
+
 ```
 template <std::derived_from<Dimension> D, class... Args>
 DimensionType addDimension(std::string const& dimName, Args&&... args);
 ```
+
 可以看到是一个模板函数，函数的参数传的就是自定义维度类实例化的参数，并且这个类的父类里必须有`Dimension`
 
 我们创建的`FlatVillageDimension`正是继承自`Dimension`，当然，如果你想修改原版的下届，直接继承下届`NetherDimension`写一个新类也是可以的
@@ -309,33 +329,37 @@ DimensionType addDimension(std::string const& dimName, Args&&... args);
 写好上面三个内容后，就已经做好创建新维度的步骤了，现在我们可以放到有levilamina的BDS体验
 
 执行以下指令构建插件
+
 ```
 xmake
 ```
+
 如无意外在插件根目录下会有个`bin`文件夹，里面会有个`FlatGenVillage`文件夹，这就是已经打包好的插件
 
 直接复制`FlatGenVillage`这个文件夹，放到`BDS目录/plugins`文件夹里，同时，也记得把more-dimensions也放进去
 
-![图4](images/Snipaste_2024-03-10_08-41-16.png)
+![图4](images/flat-gen-village/Snipaste_2024-03-10_08-41-16.png)
 
 本教程使用的是BDS1.20.61版本作为示例，更高版本应该理同
 
 接下来启动BDS即可，关于ll的安装请看这里[levilamina安装](https://levilamina.liteldev.com/zh/install/)
 
 启动BDS后，如果你开启debug级别的log，你会看到以下类似的信息
-![图5](images/Snipaste_2024-03-13_05-05-46.png)
+![图5](images/flat-gen-village/Snipaste_2024-03-13_05-05-46.png)
 
 这就是成功注册了维度
 
 同时在存档目录里生成一个记录维度信息的json文件：
-![图6](images/Snipaste_2024-03-13_05-09-46.png)
+![图6](images/flat-gen-village/Snipaste_2024-03-13_05-09-46.png)
 
 此文件不要做更改，手动修改极有可能损失存档数据
 
 进入游戏后，你可以直接使用tp指令传送到自定义的维度，本教程传送到上面写的维度的指令如下：
+
 ```
 tp ~ -61 ~ flat_village_dimension
 ```
+
 不出意外，你可以成功传送到上面写的维度。
 
 ## WorldGenerator生成器部分
@@ -343,6 +367,7 @@ tp ~ -61 ~ flat_village_dimension
 上面我们已经成功创建一个超平坦的维度，接下来，我们往这个维度添加自然生成村庄功能
 
 打开文件`src/flat-gen-village/generator/FlatVillageGenerator.h`，填入以下内容
+
 ```
 #pragma once
 
@@ -410,7 +435,9 @@ public:
 
 } // namespace flat_village_generator
 ```
+
 然后是实现，打开文件`src/flat-gen-village/generator/FlatVillageGenerator.cpp`，填入以下内容
+
 ```
 #include "FlatVillageGenerator.h"
 
@@ -541,12 +568,15 @@ void FlatVillageGenerator::garbageCollectBlueprints(buffer_span<ChunkPos> active
 打开`src/flat-gen-village/dimension/FlatVillageDimension.cpp`
 
 先导入以下头文件
+
 ```
 #include "mc/world/level/levelgen/structure/StructureSetRegistry.h"
 #include "mc/world/level/levelgen/structure/VillageFeature.h"
 #include "mc/world/level/LevelSeed64.h"
 ```
+
 把
+
 ```
 std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const&) {
     // 本教程只涉及到生成器的更改，所以对其余部分不做详细说明
@@ -566,7 +596,9 @@ std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldg
     return std::move(worldGenerator);
 }
 ```
+
 改成
+
 ```
 std::unique_ptr<WorldGenerator>
 FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& structureSetRegistry) {
@@ -611,14 +643,16 @@ FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& 
 进入游戏后，如果你使用的是上面第一次进入游戏的存档，这时候你会在注册的自定义维度，你可以使用`locate`来查找一下村庄
 
 如果不是，先tp到自定义维度，tp指令里维度参数会有维度补全，再使用`locate`指令
+
 ```
 locate structure village
 ```
+
 可以看到，聊天栏提示找到了一个村庄，这个位置会因不同种子为不同
-![图6](images/Snipaste_2024-03-13_05-22-08.png)
+![图6](images/flat-gen-village/Snipaste_2024-03-13_05-22-08.png)
 
 然后我们传送过去，就可以看到一个自然生成的村庄
-![图7](images/Snipaste_2024-03-13_05-23-50.png)
+![图7](images/flat-gen-village/Snipaste_2024-03-13_05-23-50.png)
 
 ## 必要说明
 

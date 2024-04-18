@@ -26,6 +26,6 @@ add_requires("moredimension x.x.x")
 ```
 头文件即可
 
-## 关于示例
+### 使用
 
-请在`src/test`文件夹内查看
+根据`src/test`内的示例文件查看调用即可

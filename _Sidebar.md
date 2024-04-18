@@ -10,4 +10,6 @@
 
 ## Example
 
+* [SimpleExample](https://github.com/LiteLDev/MoreDimensions/wiki/SimpleExample)
+
 * [FlatGeneratedVillages](https://github.com/LiteLDev/MoreDimensions/wiki/FlatGeneratedVillages)
