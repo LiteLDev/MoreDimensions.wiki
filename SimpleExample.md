@@ -83,7 +83,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 在文件列表里点击`xmake.lua`这个文件来，打开文件内容后，在里面添加`more-dimensions`依赖
 
 ```
-add_requires("moredimensions 0.2.1") -- 使用v0.2.1版本
+add_requires("more-dimensions 0.2.1") -- 使用v0.2.1版本
 ```
 
 在写本教程时最新发布是`v0.2.1`，结合看本教程的时候最新版本更改
@@ -103,7 +103,7 @@ target("simple-dimensions")
 在target分层下面添加
 
 ```
-add_packages("moredimensions")
+add_packages("more-dimensions")
 ```
 
 然后使用以下指令初次构建与下载依赖，等待时间可能会很长，可以先执行以下指令，让其后台跑，继续跟教程走
@@ -199,3 +199,5 @@ tp ~ 100 ~ new_dimension
 ## 本教程示例文件
 
 本教程过于简单，故不提供示例文件
+
+
