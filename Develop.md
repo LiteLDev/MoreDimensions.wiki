@@ -1,3 +1,5 @@
+[English](#developing-new-dimensions-with-dependency-on-this-plugin) | [Chinese](#依赖本插件开发新维度)
+
 ## 依赖本插件开发新维度
 
 依赖本插件开发新维度，我建议使用xmake来构建项目
