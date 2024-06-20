@@ -807,57 +807,58 @@ src/flat-gen-village/dimension/FlatVillageDimension.cpp
 ```
 ![Figure 3](images/flat-gen-village/Snipaste_2024-03-09_04-40-31.png)
 
-## Dimension Part
+## Dimension Section
 
-We need a superflat dimension class because the original game doesn't have a `FlatDimension` class. It creates the dimension by checking in the overworld dimension class. Therefore, we need to create a new dimension class.
+In the original version, there is no dimension class similar to `FlatDimension`, and the super flat world is created by making judgments within the main world dimension class. Therefore, we need to create a new dimension class.
 
-We'll name it `FlatVillageDimension`. Now, we'll create this dimension class using polymorphism.
+Here we name it `FlatVillageDimension`. Now, we will create such a dimension class using polymorphism.
 
-First, in the `src/flat-gen-village/dimension/FlatVillageDimension.h` file, enter the following content:
+First, in the file `src/flat-gen-village/dimension/FlatVillageDimension.h`, input the following content:
 
 ```cpp
 #pragma once
 
-#include "mc/world/level/dimension/Dimension.h" // Class to inherit for the new dimension
-#include "more_dimensions/api/dimension/CustomDimensionManager.h" // For using DimensionFactoryInfo
+#include "mc/world/level/dimension/Dimension.h" // The class that the new dimension class needs to inherit from
+#include "more_dimensions/api/dimension/CustomDimensionManager.h" // Declaration of DimensionFactoryInfo
 
-// It's recommended to add a namespace to avoid conflicts with other plugins of the same name
+// It is recommended to add a namespace to avoid name conflicts with other plugins
 namespace flat_village_dimension {
 
-class FlatVillageDimension : public Dimension {
+class FlatVillageDimension :public Dimension {
 public:
-    // Recommended to write it this way, DimensionFactoryInfo provides basic data for Dimension instantiation. The name is the dimension name, and multiple dimensions are distinguished by the dimension name.
+    // It is recommended to write like this, DimensionFactoryInfo class provides basic data for Dimension instantiation, name is the dimension name, multi-dimensions distinguish different dimensions by name
     FlatVillageDimension(std::string const& name, ll::dimension::DimensionFactoryInfo const& info);
 
-    // Method required by multiple dimensions, the parameter is the data you need to process, such as seeds, which is not needed here, reasons will be explained later
+    // A method needed for multi-dimensions, the parameter is the data you need to process, such as seeds, but it's not needed here, reasons will be explained later
     static CompoundTag generateNewData();
 
     // The following six functions must be overridden
-    // The dimension terrain generator, which is the main part of this tutorial
+    // The generator for the dimension terrain, which is the main change in this tutorial
     std::unique_ptr<WorldGenerator> createGenerator(br::worldgen::StructureSetRegistry const&) override;
 
-    // Unrelated to this tutorial, follow the tutorial without paying attention
+    // Unrelated to this tutorial, just write it as per the tutorial, no need to pay attention
     void upgradeLevelChunk(ChunkSource& chunkSource, LevelChunk& oldLc, LevelChunk& newLc) override;
 
-    // Unrelated to this tutorial, follow the tutorial without paying attention
+    // Unrelated to this tutorial, just write it as per the tutorial, no need to pay attention
     void fixWallChunk(ChunkSource& cs, LevelChunk& lc) override;
 
-    // Unrelated to this tutorial, follow the tutorial without paying attention
+    // Unrelated to this tutorial, just write it as per the tutorial, no need to pay attention
     bool levelChunkNeedsUpgrade(LevelChunk const& lc) const override;
 
-    // Unrelated to this tutorial, follow the tutorial without paying attention
+    // Unrelated to this tutorial, just write it as per the tutorial, no need to pay attention
     void _upgradeOldLimboEntity(CompoundTag& tag, ::LimboEntitiesVersion vers) override;
 
-    // Unrelated to this tutorial, follow the tutorial without paying attention
-    std::unique_ptr<ChunkSource> _wrapStorageForVersionCompatibility(std::unique_ptr<ChunkSource> cs, ::StorageVersion ver) override;
+    // Unrelated to this tutorial, just write it as per the tutorial, no need to pay attention
+    std::unique_ptr<ChunkSource>
+    _wrapStorageForVersionCompatibility(std::unique_ptr<ChunkSource> cs, ::StorageVersion ver) override;
 
-    // When you switch to this dimension, how to convert the coordinates, such as between the overworld and nether
+    // How to convert coordinates when you switch to this dimension, for example, between the overworld and the nether
     Vec3 translatePosAcrossDimension(Vec3 const& pos, DimensionType did) const override;
 
-    // Cloud height, default is y128, but the multiple dimension height range is y-64~320, same as the overworld, override it, place it higher
+    // Cloud height, default is y128, but multi-dimension height range is y-64~320, the same as the overworld, so rewrite it and set it higher
     short getCloudHeight() const override;
 
-    // Optional. Changes the visible range during rain
+    // Optional. Change in visibility range when it rains
     bool hasPrecipitationFog() const override;
     
 };
@@ -865,7 +866,7 @@ public:
 }
 ```
 
-Next, implement the file `src/flat-gen-village/dimension/FlatVillageDimension.cpp`:
+Next is the implementation in `src/flat-gen-village/dimension/FlatVillageDimension.cpp`
 
 ```cpp
 #include "FlatVillageDimension.h"
@@ -885,7 +886,7 @@ namespace flat_village_dimension {
 
 FlatVillageDimension::FlatVillageDimension(std::string const& name, ll::dimension::DimensionFactoryInfo const& info)
 : Dimension(info.level, info.dimId, {-64, 320}, info.scheduler, name) {
-    // Note that in DimensionFactoryInfo, more-dimensions provides the dimension id. Do not use a fixed dimension id to avoid conflicts that may cause registration issues.
+    // Note here that in DimensionFactoryInfo, more-dimensions will provide the dimension ID, do not use a fixed dimension ID to avoid ID conflicts that cause dimension registration to fail
     mDefaultBrightness.sky   = Brightness::MAX;
     mSeaLevel                = -61;
     mHasWeather              = true;
@@ -896,206 +897,446 @@ FlatVillageDimension::FlatVillageDimension(std::string const& name, ll::dimensio
 CompoundTag FlatVillageDimension::generateNewData() { return {}; }
 
 std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const&) {
-    // This tutorial focuses on the generator changes, so other parts are not detailed
-    // Temporarily handle it this way, as we haven't written the
+    // This tutorial only involves changes to the generator, so other parts are not detailed
+    // For now, handle it this way since we haven't written the generator yet, use the original super flat generator
+    std::unique_ptr<WorldGenerator> worldGenerator;
+    auto                            seed      = getLevel().getSeed();
+    auto&                           levelData = getLevel().getLevelData();
 
- generator class
-    return nullptr;
+    // Instantiate a FlatWorldGenerator class
+    worldGenerator = std::make_unique<FlatWorldGenerator>(*this, seed, levelData.getFlatWorldGeneratorOptions());
+    // This is necessary, some structure generation related
+    worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
+        br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
+
+    // Must call, initialize the generator
+    worldGenerator->init();
+    return std::move(worldGenerator);
 }
 
-void FlatVillageDimension::upgradeLevelChunk(ChunkSource&, LevelChunk&, LevelChunk&) {}
+void FlatVillageDimension::upgradeLevelChunk(ChunkSource& cs, LevelChunk& lc, LevelChunk& generatedChunk) {
+    auto blockSource = BlockSource(getLevel(), *this, cs, false, true, false);
+    VanillaLevelChunkUpgrade::_upgradeLevelChunkViaMetaData(lc, generatedChunk, blockSource);
+    VanillaLevelChunkUpgrade::_upgradeLevelChunkLegacy(lc, blockSource);
+}
 
-void FlatVillageDimension::fixWallChunk(ChunkSource&, LevelChunk&) {}
+void FlatVillageDimension::fixWallChunk(ChunkSource& cs, LevelChunk& lc) {
+    auto blockSource = BlockSource(getLevel(), *this, cs, false, true, false);
+    VanillaLevelChunkUpgrade::fixWallChunk(lc, blockSource);
+}
 
-bool FlatVillageDimension::levelChunkNeedsUpgrade(LevelChunk const&) const { return false; }
+bool FlatVillageDimension::levelChunkNeedsUpgrade(LevelChunk const& lc) const {
+    return VanillaLevelChunkUpgrade::levelChunkNeedsUpgrade(lc);
+}
+void FlatVillageDimension::_upgradeOldLimboEntity(CompoundTag& tag, ::LimboEntitiesVersion vers) {
+    auto isTemplate = getLevel().getLevelData().isFromWorldTemplate();
+    return VanillaLevelChunkUpgrade::upgradeOldLimboEntity(tag, vers, isTemplate);
+}
 
-void FlatVillageDimension::_upgradeOldLimboEntity(CompoundTag&, ::LimboEntitiesVersion) {}
-
-std::unique_ptr<ChunkSource> FlatVillageDimension::_wrapStorageForVersionCompatibility(std::unique_ptr<ChunkSource> cs, ::StorageVersion) {
+std::unique_ptr<ChunkSource>
+FlatVillageDimension::_wrapStorageForVersionCompatibility(std::unique_ptr<ChunkSource> cs, ::StorageVersion /*ver*/) {
     return cs;
 }
 
-Vec3 FlatVillageDimension::translatePosAcrossDimension(Vec3 const& pos, DimensionType did) const {
-    auto& level = getLevel();
-    switch(did) {
-    case VanillaDimensions::OverworldType:
-        return Vec3(pos.x, level.getSeaLevel(), pos.z);
-    case VanillaDimensions::NetherType:
-        return pos * 8;
-    case VanillaDimensions::TheEndType:
-        return Vec3(pos.x, level.getSeaLevel(), pos.z);
-    default:
-        return pos;
-    }
-}
-
-short FlatVillageDimension::getCloudHeight() const {
-    return 192;
-}
-
-bool FlatVillageDimension::hasPrecipitationFog() const {
-    return false;
-}
-
-}
-```
-
-Here, we completed the dimension part, let's move on to the generator part.
-
-## Generator Part
-
-Next, define the `FlatVillageGenerator` class and related components.
-
-In the `src/flat-gen-village/generator/FlatVillageGenerator.h` file, enter the following content:
-
-```cpp
-#pragma once
-
-#include "mc/world/level/levelgen/generator/WorldGenerator.h" // Base class for world generators
-#include "mc/world/level/levelgen/generator/WorldGenOptions.h" // Provides basic options for world generation
-#include "mc/world/level/levelgen/feature/FeatureRegistry.h" // Feature registry, used to register custom features
-#include "mc/world/level/levelgen/structure/StructureFeature.h" // Structure feature class, used for village generation
-
-namespace flat_village_dimension {
-
-class FlatVillageGenerator : public WorldGenerator {
-public:
-    // Constructor
-    FlatVillageGenerator(WorldGenOptions const& options, br::worldgen::StructureSetRegistry const&);
-
-    // Generate the chunks for this world
-    void generateChunk(LevelChunk& chunk, int cx, int cz) override;
-
-    // Add structures like villages
-    void addStructureReferences(LevelChunk& chunk, int cx, int cz) override;
-
-private:
-    // Helper function to create the village
-    void createVillage(LevelChunk& chunk, int cx, int cz);
-
-    // World generation options
-    WorldGenOptions mOptions;
-    // Feature registry
-    FeatureRegistry mFeatureRegistry;
-    // Structure feature for the village
-    StructureFeature mVillageFeature;
-};
-
-}
-```
-
-Implement the generator class in the `src/flat-gen-village/generator/FlatVillageGenerator.cpp` file:
-
-```cpp
-#include "FlatVillageGenerator.h"
-
-#include "mc/world/level/chunk/LevelChunk.h"
-#include "mc/world/level/levelgen/feature/FeatureManager.h"
-
-namespace flat_village_dimension {
-
-FlatVillageGenerator::FlatVillageGenerator(WorldGenOptions const& options, br::worldgen::StructureSetRegistry const& registry)
-: mOptions(options), mFeatureRegistry(FeatureRegistry::getRegistry()), mVillageFeature(StructureFeature::VILLAGE) {
-    // Initialize the feature registry and add the village feature
-    mFeatureRegistry.registerFeature("Village", mVillageFeature);
-}
-
-void FlatVillageGenerator::generateChunk(LevelChunk& chunk, int cx, int cz) {
-    // Generate flat terrain
-    for(int y = -64; y < 0; y++) {
-        for(int x = 0; x < 16; x++) {
-            for(int z = 0; z < 16; z++) {
-                chunk.setBlock({x, y, z}, Block::get(BlockType::BEDROCK));
-            }
-        }
-    }
-    for(int y = 0; y < 4; y++) {
-        for(int x = 0; x < 16; x++) {
-            for(int z = 0; z < 16; z++) {
-                chunk.setBlock({x, y, z}, Block::get(BlockType::DIRT));
-            }
-        }
-    }
-    for(int x = 0; x < 16; x++) {
-        for(int z = 0; z < 16; z++) {
-            chunk.setBlock({x, 4, z}, Block::get(BlockType::GRASS_BLOCK));
-        }
-    }
-    // Add the village structure
-    createVillage(chunk, cx, cz);
-}
-
-void FlatVillageGenerator::addStructureReferences(LevelChunk& chunk, int cx, int cz) {
-    // Add references to structures like villages
-    mFeatureRegistry.addStructureReference(chunk, cx, cz, "Village");
-}
-
-void FlatVillageGenerator::createVillage(LevelChunk& chunk, int cx, int cz) {
-    // Generate village structure
-    mVillageFeature.generate(chunk, cx, cz, mOptions.seed);
-}
-
-}
-```
-
-## Register Dimension
-
-Finally, register the dimension and generator in the `Entry` files.
-
-In the `Entry.h` file, update the content to:
-
-```cpp
-#pragma once
-
-namespace flat_gen_village {
-
-class Entry {
-public:
-    // Entry point for the plugin
-    static void init();
-};
-
-}
-```
-
-In the `Entry.cpp` file, update the content to:
-
-```cpp
-#include "Entry.h"
-
-#include "mc/world/level/Level.h"
-#include "more_dimensions/api/DimensionFactory.h"
-#include "dimension/FlatVillageDimension.h"
-#include "generator/FlatVillageGenerator.h"
-
-namespace flat_gen_village {
-
-void Entry::init() {
-    // Register the dimension
-    ll::dimension::DimensionFactory::registerFactory(
-        "flat_village_dimension",
-        [](std::string const& name, ll::dimension::DimensionFactoryInfo const& info) {
-            return std::make_unique<flat_village_dimension::FlatVillageDimension>(name, info);
-        }
+Vec3 FlatVillageDimension::translatePosAcrossDimension(Vec3 const& fromPos, DimensionType fromId) const {
+    Vec3 topos;
+    VanillaDimensions::convertPointBetweenDimensions(
+        fromPos,
+        topos,
+        fromId,
+        mId,
+        getLevel().getDimensionConversionData()
     );
+    constexpr auto clampVal = 32000000.0f - 128.0f;
+
+    topos.x = std::clamp(topos.x, -clampVal, clampVal);
+    topos.z = std::clamp(topos.z, -clampVal, clampVal);
+
+    return topos;
 }
 
-}
+short FlatVillageDimension::getCloudHeight() const { return 192; }
+
+bool FlatVillageDimension::hasPrecipitationFog() const { return true; }
+
+} // namespace flat_village_dimension
 ```
 
-After completing these steps, build the project using:
+## Registering a New Dimension
+
+This tutorial registers the dimension during the server start event. We'll write this part in `src/flat-gen-village/FlatGenVillage.cpp`. Remember, try to avoid writing implementations in the header file `.h`, so this is in `.cpp`.
+
+```cpp
+#include "ll/api/event/EventBus.h"
+#include "ll/api/event/server/ServerStartedEvent.h"
+#include "flat-gen-village/dimension/FlatVillageDimension.h"
+
+static bool reg = [] {
+    using namespace ll::event;
+    // ll server start event
+    EventBus::getInstance().emplaceListener<ServerStartedEvent>([](ServerStartedEvent&) {
+        // more-dimensions API for registering the dimension
+        ll::dimension::CustomDimensionManager::getInstance().addDimension<flat_village_dimension::FlatVillageDimension>(
+            "flatVillageDimension"
+        );
+    });
+    return true;
+}();
+```
+
+Here's an explanation of the more-dimensions API for registering a dimension. The prototype of this `addDimension` function is actually as follows:
+
+```cpp
+template <std::derived_from<Dimension> D, class... Args>
+DimensionType addDimension(std::string const& dimName, Args&&... args);
+```
+
+You can see it is a template function. The function's parameters are the instantiation parameters of the custom dimension class, and this class must have `Dimension` as a parent class.
+
+Our created `FlatVillageDimension` is indeed inherited from `Dimension`. Of course, if you want to modify the vanilla Nether, you can directly inherit `NetherDimension` and write a new class.
+
+The return value of this function is a `DimensionType`. If the dimension is successfully created, it will return the ID of this dimension.
+
+## Building and Using (Example with BDS 1.20.61)
+
+After writing the three sections above, the steps to create a new dimension are complete. Now we can put it into the BDS with levilamina for testing.
+
+Execute the following command to build the plugin:
 
 ```bash
 xmake
 ```
 
-## Testing
+If everything goes well, there will be a `bin` folder in the root directory of the plugin. Inside it, there will be a `FlatGenVillage` folder, which is the packaged plugin.
 
-To test the plugin:
+Simply copy the `FlatGenVillage` folder and place it into the `BDS_directory/plugins` folder. Also, remember to place the more-dimensions plugin into it as well.
 
-1. Ensure the BDS server is running and Levilamina is installed.
-2. Place the compiled plugin into the plugins directory.
-3. Start the server and join the game.
-4. Use the `/dimension` command to switch to the newly created dimension and verify the village generation.
+![Figure 4](images/flat-gen-village/Snipaste_2024-03-10_08-41-16.png)
 
-With this, the tutorial on generating villages in a superflat dimension using Levilamina is complete. This example demonstrates leveraging C++ polymorphism to create custom dimensions and structures within Minecraft.
+This tutorial uses BDS version 1.20.61 as an example. Higher versions should work similarly.
+
+Next, start the BDS. For information on installing levilamina, please refer to [levilamina installation](https://levilamina.liteldev.com/zh/install/).
+
+After starting BDS, if you have enabled debug-level logs, you will see similar information to the following:
+![Figure 5](images/flat-gen-village/Snipaste_2024-03-13_05-05-46.png)
+
+This indicates that the dimension has been successfully registered.
+
+Additionally, a JSON file recording the dimension information will be generated in the save directory:
+![Figure 6](images/flat-gen-village/Snipaste_2024-03-13_05-09-46.png)
+
+Do not modify this file manually as it could lead to data loss in the save file.
+
+After entering the game, you can directly use the tp command to teleport to the custom dimension. The command to teleport to the dimension written in this tutorial is as follows:
+
+```
+tp ~ -61 ~ flat_village_dimension
+```
+
+If everything goes well, you should be able to successfully teleport to the dimension mentioned above.
+
+## WorldGenerator Part
+
+Previously, we successfully created a superflat dimension. Next, we will add the natural generation of villages to this dimension.
+
+Open the file `src/flat-gen-village/generator/FlatVillageGenerator.h` and fill in the following content:
+
+```cpp
+#pragma once
+
+#include "mc/deps/core/data/DividedPos2d.h"
+#include "mc/deps/core/utility/buffer_span.h"
+#include "mc/util/Random.h"
+#include "mc/world/level/block/BlockVolume.h"
+#include "mc/world/level/levelgen/flat/FlatWorldGenerator.h"
+
+#include <vector>
+
+class ChunkViewSource;
+class LevelChunk;
+class ChunkPos;
+
+// It is still recommended to add a namespace to avoid conflicts
+namespace flat_village_generator {
+
+// Inheriting from the original FlatWorldGenerator class will make it much more convenient
+class FlatVillageGenerator : public FlatWorldGenerator {
+public:
+    Random random; // This class is related to BDS random number generation
+
+    // Although we don't use generationOptionsJSON, it's needed for the instantiation of FlatWorldGenerator
+    FlatVillageGenerator(Dimension& dimension, uint seed, Json::Value const& generationOptionsJSON);
+
+    // This handles structure placement, including features, structures, and terrain
+    bool postProcess(ChunkViewSource& neighborhood);
+
+    // This handles initial block generation in new chunks, such as large quantities of blocks (stone, dirt)
+    void loadChunk(LevelChunk& levelchunk, bool forceImmediateReplacementDataLoad);
+
+    // Determine which structure feature type is at a given point
+    StructureFeatureType findStructureFeatureTypeAt(BlockPos const&);
+
+    // Determine if a given point is within a specific structure feature type
+    bool isStructureFeatureTypeAt(BlockPos const&, ::StructureFeatureType) const;
+
+    // Get the highest block at a given coordinate
+    std::optional<short> getPreliminarySurfaceLevel(DividedPos2d<4> worldPos) const;
+
+    // Optional, find a specific type of structure within a certain range from a given coordinate
+    bool findNearestStructureFeature(::StructureFeatureType, BlockPos const&, BlockPos&, bool, std::optional<HashedString>);
+
+    // No need to worry about this, just write it as is
+    void garbageCollectBlueprints(buffer_span<ChunkPos>);
+
+    // Handle terrain
+    void prepareHeights(BlockVolume& box, ChunkPos const& chunkPos, bool factorInBeardsAndShavers);
+
+    // Similar to prepareHeights, but also computes heights within a chunk
+    void prepareAndComputeHeights(
+        BlockVolume&        box,
+        ChunkPos const&     chunkPos,
+        std::vector<short>& ZXheights,
+        bool                factorInBeardsAndShavers,
+        int                 skipTopN
+    );
+
+    // Optional, can be omitted
+    BlockPos findSpawnPosition() const { return {0, 16, 0}; };
+};
+
+} // namespace flat_village_generator
+```
+
+Next is the implementation. Open the file `src/flat-gen-village/generator/FlatVillageGenerator.cpp` and fill in the following content:
+
+```cpp
+#include "FlatVillageGenerator.h"
+
+#include "mc/deps/core/data/DividedPos2d.h"
+#include "mc/world/level/BlockSource.h"
+#include "mc/world/level/Level.h"
+#include "mc/world/level/biome/VanillaBiomeNames.h"
+#include "mc/world/level/biome/registry/BiomeRegistry.h"
+#include "mc/world/level/chunk/ChunkViewSource.h"
+#include "mc/world/level/chunk/LevelChunk.h"
+#include "mc/world/level/chunk/PostprocessingManager.h"
+#include "mc/world/level/levelgen/v1/ChunkLocalNoiseCache.h"
+
+namespace flat_village_generator {
+
+FlatVillageGenerator::FlatVillageGenerator(Dimension& dimension, uint seed, Json::Value const& generationOptionsJSON)
+: FlatWorldGenerator(dimension, seed, generationOptionsJSON) {
+    // Note that we are inheriting from FlatWorldGenerator, and will use its internal members, so we need to call its constructor
+    random.mRandom.mObject._setSeed(seed);
+
+    mBiome       = getLevel().getBiomeRegistry().lookupByHash(VanillaBiomeNames::Plains);
+    mBiomeSource = std::make_unique<FixedBiomeSource>(*mBiome);
+}
+
+bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
+    ChunkPos chunkPos;
+    chunkPos.x      = neighborhood.getArea().mBounds.min.x;
+    chunkPos.z      = neighborhood.getArea().mBounds.min.z;
+    auto levelChunk = neighborhood.getExistingChunk(chunkPos);
+    auto seed = getLevel().getSeed();
+
+    // Necessary to lock the chunk
+    auto lockChunk =
+        levelChunk->getDimension().mPostProcessingManager->tryLock(levelChunk->getPosition(), neighborhood);
+
+    if (!lockChunk) {
+        return false;
+    }
+    BlockSource blockSource(getLevel(), neighborhood.getDimension(), neighborhood, false, true, true);
+    auto        chunkPosL = levelChunk->getPosition();
+    random.mRandom.mObject._setSeed(seed);
+    auto one = 2 * (random.nextInt() / 2) + 1;
+    auto two = 2 * (random.nextInt() / 2) + 1;
+    random.mRandom.mObject._setSeed(seed ^ (chunkPosL.x * one + chunkPosL.z * two));
+
+    // Place structures, if the chunk contains a structure, it will place the structures prepared in loadChunk
+    WorldGenerator::postProcessStructureFeatures(blockSource, random, chunkPosL.x, chunkPosL.z);
+    // Process other individual structures, such as shipwrecks, this is not mandatory
+    WorldGenerator::postProcessStructures(blockSource, random, chunkPosL.x, chunkPosL.z);
+    return true;
+}
+
+void FlatVillageGenerator::loadChunk(LevelChunk& levelchunk, bool forceImmediateReplacementDataLoad) {
+    auto chunkPos = levelchunk.getPosition();
+
+    auto            blockPos = BlockPos(chunkPos, 0);
+    DividedPos2d<4> dividedPos2D;
+    dividedPos2D.x = (blockPos.x >> 31) - ((blockPos.x >> 31) - blockPos.x) / 4;
+    dividedPos2D.z = (blockPos.z >> 31) - ((blockPos.z >> 31) - blockPos.z) / 4;
+
+    // Process other individual structures, such as shipwrecks, this is not mandatory
+    WorldGenerator::preProcessStructures(getDimension(), chunkPos, getBiomeSource());
+    // Prepare structures for placement, if the chunk contains a structure, it will prepare the structures
+    WorldGenerator::prepareStructureFeatureBlueprints(getDimension(), chunkPos, getBiomeSource(), *this);
+
+    // No structures are placed here, only basic terrain
+    levelchunk.setBlockVolume(mPrototype, 0);
+
+    levelchunk.recomputeHeightMap(0);
+    ChunkLocalNoiseCache chunkLocalNoiseCache(dividedPos2D, 8);
+    mBiomeSource->fillBiomes(levelchunk, chunkLocalNoiseCache);
+    levelchunk.setSaved();
+    levelchunk.changeState(ChunkState::Generating, ChunkState::Generated);
+}
+
+std::optional<short> FlatVillageGenerator::getPreliminarySurfaceLevel(DividedPos2d<4> worldPos) const {
+    // The height of superflat is always the same, return a fixed value directly
+    return -61;
+}
+
+void FlatVillageGenerator::prepareAndComputeHeights(
+    BlockVolume&        box,
+    ChunkPos const&     chunkPos,
+    std::vector<short>& ZXheights,
+    bool                factorInBeardsAndShavers,
+    int                 skipTopN
+) {
+    auto heightMap = mPrototype.computeHeightMap();
+    ZXheights.assign(heightMap->begin(), heightMap->end());
+}
+
+void FlatVillageGenerator::prepareHeights(BlockVolume& box, ChunkPos const& chunkPos, bool factorInBeardsAndShavers) {
+    // In other world types, the box needs to be processed to generate terrain, but superflat does not need this, so just assign directly
+    box = mPrototype;
+};
+
+StructureFeatureType FlatVillageGenerator::findStructureFeatureTypeAt(BlockPos const& blockPos) {
+    return WorldGenerator::findStructureFeatureTypeAt(blockPos);
+};
+
+bool FlatVillageGenerator::isStructureFeatureTypeAt(const BlockPos& blockPos, ::StructureFeatureType type) const {
+    return WorldGenerator::isStructureFeatureTypeAt(blockPos, type);
+}
+
+bool FlatVillageGenerator::findNearestStructureFeature(
+    ::StructureFeatureType      type,
+    BlockPos const&             blockPos,
+    BlockPos&                   blockPos1,
+    bool                        mustBeInNewChunks,
+    std::optional<HashedString> hash
+) {
+    return WorldGenerator::findNearestStructureFeature(type, blockPos, blockPos1, mustBeInNewChunks, hash);
+};
+
+void FlatVillageGenerator::garbageCollectBlueprints(buffer_span<ChunkPos> activeChunks) {
+    return WorldGenerator::garbageCollectBlueprints(activeChunks);
+};
+
+} // namespace flat_village_generator
+```
+
+## Using FlatVillageGenerator
+
+To use our generator, we need to modify the `createGenerator` implementation in our dimension class.
+
+Open `src/flat-gen-village/dimension/FlatVillageDimension.cpp`
+
+First, import the following header files:
+
+```cpp
+#include "mc/world/level/levelgen/structure/StructureSetRegistry.h"
+#include "mc/world/level/levelgen/structure/VillageFeature.h"
+#include "mc/world/level/LevelSeed64.h"
+```
+
+Change
+
+```cpp
+std::unique_ptr<World
+
+Generator> FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const&) {
+    // This tutorial only involves changes to the generator, so we won't go into detail about other parts
+    // For now, handle it this way since we haven't written the generator yet, we'll use the original FlatWorldGenerator
+    std::unique_ptr<WorldGenerator> worldGenerator;
+    auto                            seed      = getLevel().getSeed();
+    auto&                           levelData = getLevel().getLevelData();
+
+    // Instantiate a FlatWorldGenerator class
+    worldGenerator = std::make_unique<FlatWorldGenerator>(*this, seed, levelData.getFlatWorldGeneratorOptions());
+    // This is necessary for some structure generation
+    worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
+        br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
+
+    // Must call to initialize the generator
+    worldGenerator->init();
+    return std::move(worldGenerator);
+}
+```
+
+to
+
+```cpp
+std::unique_ptr<WorldGenerator>
+FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& structureSetRegistry) {
+    std::unique_ptr<WorldGenerator> worldGenerator;
+    auto                            seed      = getLevel().getSeed();
+    auto&                           levelData = getLevel().getLevelData();
+
+    // Instantiate our written Generator class
+    worldGenerator = std::make_unique<flat_village_generator::FlatVillageGenerator>(
+        *this,
+        seed,
+        levelData.getFlatWorldGeneratorOptions()
+    );
+    // structureSetRegistry contains only the path structure village generation needs, so we'll get it
+    std::vector<std::shared_ptr<const br::worldgen::StructureSet>> structureMap;
+    for (auto iter = structureSetRegistry.begin(); iter != structureSetRegistry.end(); iter++) {
+        structureMap.emplace_back(iter->second);
+    }
+    worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState.mSeed = seed;
+    worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState.mSeed64 =
+        LevelSeed64::fromUnsigned32(seed);
+
+    // This is equivalent to registering structures in this generator
+    // The second and third parameters of VillageFeature are the maximum and minimum distances between villages
+    worldGenerator->getStructureFeatureRegistry().mStructureFeatures.emplace_back(
+        std::make_unique<VillageFeature>(seed, 34, 8)
+    );
+    // This is necessary for some structure generation
+    worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
+        br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), structureMap);
+
+    // Must call to initialize the generator
+    worldGenerator->init();
+    return std::move(worldGenerator);
+}
+```
+
+## Build and Experience
+
+Now that everything is ready, execute `xmake` to build the plugin. Copy the packaged plugin from the `bin/` directory to the `plugins/` directory under the BDS root directory to experience it.
+
+After entering the game, if you use the save file from the first time you entered the game, you will be in the registered custom dimension. You can use `locate` to find a village.
+
+If not, first teleport to the custom dimension. The dimension parameter in the `tp` command will have dimension completion, then use the `locate` command:
+
+```
+locate structure village
+```
+
+You can see a chat prompt indicating that a village has been found. The location will vary depending on the seed.
+![Figure 6](images/flat-gen-village/Snipaste_2024-03-13_05-22-08.png)
+
+Then teleport there, and you will see a naturally generated village.
+![Figure 7](images/flat-gen-village/Snipaste_2024-03-13_05-23-50.png)
+
+## Important Note
+
+In this tutorial, you can see that the seed used is the original one.
+
+So some keen learners may ask: "Can I use a different seed?"
+
+Answer: "Yes, you can, but it will have no effect."
+
+No matter what seed you set in the example parameters, it will not affect the result, because the method of determining village chunks uses the original seed.
+
+## Example Files for This Tutorial
+
+It is not recommended to download the example files without following the above tutorial. Go through the tutorial first and then download.
+
+[Click here to download](example_files/flat-gen-village.7z)
