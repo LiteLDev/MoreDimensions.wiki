@@ -16,7 +16,7 @@ add_requires("more-dimension x.x.x")
 ```
 其中`x.x.x`为版本号，然后在你需要使用的文件导入
 ```cpp
-#include "more-dimensions/api/dimension/CustomDimensionManager.h"
+#include "more_dimensions/api/dimension/CustomDimensionManager.h"
 ```
 即可
 
@@ -24,7 +24,7 @@ add_requires("more-dimension x.x.x")
 
 请在Code页面，绿色按钮下拉菜单`Download ZIP`下载本项目，然后放在你的cmake项目某个位置中，导入
 ```cpp
-#include "src/more-dimensions/api/dimension/CustomDimensionManager.h" // 根据你放的位置与cmake配置更改
+#include "src/more_dimensions/api/dimension/CustomDimensionManager.h" // 根据你放的位置与cmake配置更改
 ```
 头文件即可
 
@@ -48,14 +48,14 @@ add_requires("more-dimension x.x.x")
 ```
 Replace `x.x.x` with the desired version. Then, in the files where you need to use it, include:
 ```cpp
-#include "more-dimensions/api/dimension/CustomDimensionManager.h"
+#include "more_dimensions/api/dimension/CustomDimensionManager.h"
 ```
 
 ### Other (e.g., CMake)
 
 On the Code page, click the green button dropdown menu "Download ZIP" to download this project. Place it in a suitable location within your CMake project, and then include:
 ```cpp
-#include "src/more-dimensions/api/dimension/CustomDimensionManager.h" // Adjust based on your location and CMake configuration
+#include "src/more_dimensions/api/dimension/CustomDimensionManager.h" // Adjust based on your location and CMake configuration
 ```
 This includes the necessary header file.
 
