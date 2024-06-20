@@ -29,7 +29,7 @@
 
 首先clone插件模板，在你任意文件夹内，使用以下指令clone插件模板到本地
 
-```
+```bash
 git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 ```
 上面指令执行成功后，你可以在执行了clone的目录看到`levilamina-plugin-template`文件夹
@@ -59,7 +59,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 在插件的根目录下，你会看到`manifest.json`这个文件，里面的初始内容大概如下：
 
-```
+```json
 {
     "name": "${pluginName}",
     "entry": "${pluginFile}",
@@ -69,7 +69,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 把它改成
 
-```
+```json
 {
     "name": "${pluginName}",
     "entry": "${pluginFile}",
@@ -90,25 +90,25 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 在文件列表里点击`xmake.lua`这个文件来，打开文件内容后，在里面添加`more-dimensions`依赖
 
-```
-add_requires("moredimensions") -- add_requires("moredimensions x.x.x") 如果使用某版本
+```lua
+add_requires("more-dimensions") -- add_requires("moredimensions x.x.x") 如果使用某版本
 ```
 
 这里不加版本参数，使用最新版本，然后把
 
-```
+```lua
 target("change-this") 
 ```
 
 改成
 
-```
+```lua
 target("FlatGenVillage") 
 ```
 
 在target分层下面添加
 
-```
+```lua
 add_packages("moredimensions")
 ```
 
@@ -117,14 +117,14 @@ add_packages("moredimensions")
 
 然后使用以下指令初次构建与下载依赖，等待时间可能会很长，可以先执行，然后跟着教程走，让其后台跑
 
-```
+```bash
 xmake
 ```
 
 ## 创建基础文件
 
 按以下路径创建五个文件
-```
+```cpp
 src/flat-gen-village/FlatGenVillage.cpp
 src/flat-gen-village/generator/FlatVillageGenerator.h
 src/flat-gen-village/generator/FlatVillageGenerator.cpp
@@ -141,7 +141,7 @@ src/flat-gen-village/dimension/FlatVillageDimension.cpp
 
 首先，在`src/flat-gen-village/dimension/FlatVillageDimension.h`文件里输入以下内容
 
-```
+```cpp
 #pragma once
 
 #include "mc/world/level/dimension/Dimension.h" // 新维度类需要继承的类
@@ -194,7 +194,7 @@ public:
 
 然后是实现的编写`src/flat-gen-village/dimension/FlatVillageDimension.cpp`
 
-```
+```cpp
 #include "FlatVillageDimension.h"
 
 #include "mc/world/level/BlockSource.h"
@@ -293,7 +293,7 @@ bool FlatVillageDimension::hasPrecipitationFog() const { return true; }
 
 本教程是在开服事件中注册维度，我们把这部分写在`src/flat-gen-village/FlatGenVillage.cpp`，记住，实现尽量不要写在头文件`.h`中，所以这里是`.cpp`
 
-```
+```cpp
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/server/ServerStartedEvent.h"
 #include "flat-gen-village/dimension/FlatVillageDimension.h"
@@ -313,7 +313,7 @@ static bool reg = [] {
 
 这里说明一下more-dimensions注册维度的api，这个addDimension的原型其实是这样的：
 
-```
+```cpp
 template <std::derived_from<Dimension> D, class... Args>
 DimensionType addDimension(std::string const& dimName, Args&&... args);
 ```
@@ -330,7 +330,7 @@ DimensionType addDimension(std::string const& dimName, Args&&... args);
 
 执行以下指令构建插件
 
-```
+```bash
 xmake
 ```
 
@@ -368,7 +368,7 @@ tp ~ -61 ~ flat_village_dimension
 
 打开文件`src/flat-gen-village/generator/FlatVillageGenerator.h`，填入以下内容
 
-```
+```cpp
 #pragma once
 
 #include "mc/deps/core/data/DividedPos2d.h"
@@ -438,7 +438,7 @@ public:
 
 然后是实现，打开文件`src/flat-gen-village/generator/FlatVillageGenerator.cpp`，填入以下内容
 
-```
+```cpp
 #include "FlatVillageGenerator.h"
 
 #include "mc/deps/core/data/DividedPos2d.h"
@@ -569,7 +569,7 @@ void FlatVillageGenerator::garbageCollectBlueprints(buffer_span<ChunkPos> active
 
 先导入以下头文件
 
-```
+```cpp
 #include "mc/world/level/levelgen/structure/StructureSetRegistry.h"
 #include "mc/world/level/levelgen/structure/VillageFeature.h"
 #include "mc/world/level/LevelSeed64.h"
@@ -577,7 +577,7 @@ void FlatVillageGenerator::garbageCollectBlueprints(buffer_span<ChunkPos> active
 
 把
 
-```
+```cpp
 std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const&) {
     // 本教程只涉及到生成器的更改，所以对其余部分不做详细说明
     // 暂且这样处理，因为我们还没写生成器，先利用原版的超平坦生成器
@@ -599,7 +599,7 @@ std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldg
 
 改成
 
-```
+```cpp
 std::unique_ptr<WorldGenerator>
 FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& structureSetRegistry) {
     std::unique_ptr<WorldGenerator> worldGenerator;
