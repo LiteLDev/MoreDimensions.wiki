@@ -25,7 +25,7 @@ MoreDimensions 提供了基础的世界生成类型，这些api在`src/more_dime
 
 首先clone插件模板，在你任意文件夹内，使用以下指令clone插件模板到本地
 
-```
+```bash
 git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 ```
 
@@ -43,7 +43,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 在插件的根目录下，你会看到`manifest.json`这个文件，里面的初始内容大概如下：
 
-```
+```json
 {
     "name": "${pluginName}",
     "entry": "${pluginFile}",
@@ -53,7 +53,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 在`type`的下一行加入以下内容
 
-```
+```json
 "dependencies": [
     {
         "name": "more-dimensions"
@@ -63,7 +63,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 变成这样
 
-```
+```json
 {
     "name": "${pluginName}",
     "entry": "${pluginFile}",
@@ -82,7 +82,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 
 在文件列表里点击`xmake.lua`这个文件来，打开文件内容后，在里面添加`more-dimensions`依赖
 
-```
+```lua
 add_requires("more-dimensions 0.2.1") -- 使用v0.2.1版本
 ```
 
@@ -90,25 +90,25 @@ add_requires("more-dimensions 0.2.1") -- 使用v0.2.1版本
 
 把
 
-```
+```lua
 target("my-plugin") 
 ```
 
 改成
 
-```
+```lua
 target("simple-dimensions") 
 ```
 
 在target分层下面添加
 
-```
+```lua
 add_packages("more-dimensions")
 ```
 
 然后使用以下指令初次构建与下载依赖，等待时间可能会很长，可以先执行以下指令，让其后台跑，继续跟教程走
 
-```
+```bash
 xmake -y
 ```
 
@@ -118,7 +118,7 @@ xmake -y
 
 导入头文件
 
-```
+```cpp
 #include "ll/api/event/server/ServerStartedEvent.h"
 #include "more_dimensions/api/dimension/CustomDimensionManager.h"
 #include "more_dimensions/api/dimension/SimpleCustomDimension.h"
@@ -126,7 +126,7 @@ xmake -y
 
 在文件的最后一行加入以下内容
 
-```
+```cpp
 static bool reg = [] {
     using namespace ll::event;
     // 使用ll提供的开服事件触发创建维度，你也可以使用指令在游戏内执行触发创建维度
@@ -167,7 +167,7 @@ static bool reg = [] {
 
 执行以下指令构建插件
 
-```
+```bash
 xmake
 ```
 
