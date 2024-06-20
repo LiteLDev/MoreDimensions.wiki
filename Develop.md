@@ -5,15 +5,15 @@
 ### xmake
 
 在你的项目里添加以下内容来导入本插件
-```
+```lua
 add_requires("more-dimension")
 ```
 以上默认导入的是最新版本，如果你需要导入某一版本：
-```
+```lua
 add_requires("more-dimension x.x.x")
 ```
 其中`x.x.x`为版本号，然后在你需要使用的文件导入
-```
+```cpp
 #include "more-dimensions/api/dimension/CustomDimensionManager.h"
 ```
 即可
@@ -21,7 +21,7 @@ add_requires("more-dimension x.x.x")
 ### 其他（比如cmake）
 
 请在Code页面，绿色按钮下拉菜单`Download ZIP`下载本项目，然后放在你的cmake项目某个位置中，导入
-```
+```cpp
 #include "src/more-dimensions/api/dimension/CustomDimensionManager.h" // 根据你放的位置与cmake配置更改
 ```
 头文件即可
