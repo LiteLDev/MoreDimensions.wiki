@@ -91,7 +91,7 @@ git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
 在文件列表里点击`xmake.lua`这个文件来，打开文件内容后，在里面添加`more-dimensions`依赖
 
 ```lua
-add_requires("more-dimensions") -- add_requires("moredimensions x.x.x") 如果使用某版本
+add_requires("more-dimensions") -- add_requires("more-dimensions x.x.x") 如果使用某版本
 ```
 
 这里不加版本参数，使用最新版本，然后把
@@ -109,7 +109,7 @@ target("FlatGenVillage")
 在target分层下面添加
 
 ```lua
-add_packages("moredimensions")
+add_packages("more-dimensions")
 ```
 
 完成后，效果应该是这样的
