@@ -48,4 +48,4 @@ lip install github.com/LiteLDev/MoreDimensions
 
 ## Note
 
-"More Dimensions" will also generate a `dimension_config.json` file in your archive directory. This file records information about the created dimensions, making it easier to load them during restarts. Please refrain from making any modifications to this file, as we cannot take responsibility for any issues that may arise. 
+"More Dimensions" will also generate a `dimension_config.json` file in your world directory. This file records information about the created dimensions, making it easier to load them during restarts. Please refrain from making any modifications to this file, as we cannot take responsibility for any issues that may arise. 
