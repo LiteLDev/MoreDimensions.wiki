@@ -1,4 +1,4 @@
-[English](#Simple Dimension Creation (Xmake)) | [Chinese](#简单的维度创建（Xmake）)
+[English](#simple-dimension-creation-xmake) | [Chinese](#简单的维度创建xmake)
 
 # 简单的维度创建（Xmake）
 
