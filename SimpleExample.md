@@ -1,3 +1,5 @@
+[English](#Simple Dimension Creation (Xmake)) | [Chinese](#简单的维度创建（Xmake）)
+
 # 简单的维度创建（Xmake）
 
 MoreDimensions 提供了基础的世界生成类型，这些api在`src/more_dimensions/api/dimension/SimpleCustomDimension.h`
@@ -200,4 +202,204 @@ tp ~ 100 ~ new_dimension
 
 本教程过于简单，故不提供示例文件
 
+# Simple Dimension Creation (Xmake)
 
+MoreDimensions provides basic world generation types, and these APIs can be found in `src/more_dimensions/api/dimension/SimpleCustomDimension.h`.
+
+It offers a simple dimension class that can generate vanilla dimensions such as `Void`, `Flat`, `Overworld`, `Nether`, and `TheEnd`.
+
+Using it is straightforward. Below are the steps to get started.
+
+This tutorial only covers basic C++ knowledge.
+
+## Preparation
+
+Ensure you have the following environment:
+
+* Installed `msbuild(v143)` or MS Studio for C++ desktop development.
+* A text editor you are familiar with; this tutorial uses `vscode`.
+* `Git` (it's recommended to install the corresponding plugin in vscode as well).
+* `xmake` (install the corresponding plugin in vscode, search for the same name).
+* `clangd` (install the corresponding plugin in vscode, search for the same name).
+* A BDS with levilamina installed.
+
+This tutorial uses xmake to build the project.
+
+## Plugin Template Download
+
+First, clone the plugin template. In any folder of your choice, use the following command to clone the plugin template locally:
+
+```bash
+git clone --depth 1 https://github.com/LiteLDev/levilamina-plugin-template.git
+```
+
+After successfully executing the command, you should see the `levilamina-plugin-template` folder in the directory where you executed the clone command.
+
+(Optional) Rename `levilamina-plugin-template` to `simple-dimensions` for easier identification.
+
+Enter the `simple-dimensions` folder.
+
+Right-click on the blank space and select `Open with Code` to open this folder in vscode.
+
+## Plugin Load Dependency Configuration
+
+Since this plugin depends on `more-dimensions`, we need to configure the plugin's load order so that the plugin we write loads after `more-dimensions`.
+
+In the root directory of the plugin, you will see a file named `manifest.json` with initial content that looks something like this:
+
+```json
+{
+    "name": "${pluginName}",
+    "entry": "${pluginFile}",
+    "type": "native"
+}
+```
+
+Add the following content after `type`:
+
+```json
+"dependencies": [
+    {
+        "name": "more-dimensions"
+    }
+]
+```
+
+So it becomes:
+
+```json
+{
+    "name": "${pluginName}",
+    "entry": "${pluginFile}",
+    "type": "native",
+    "dependencies": [
+        {
+            "name": "more-dimensions"
+        }
+    ]
+}
+```
+
+## Configuring xmake
+
+If you haven't installed the xmake plugin in vscode yet, please do so first.
+
+Click on the `xmake.lua` file in the file list. After opening the file, add the `more-dimensions` dependency:
+
+```lua
+add_requires("more-dimensions 0.2.1") -- Using version v0.2.1
+```
+
+At the time of writing this tutorial, the latest release is `v0.2.1`, adjust according to the latest version when following this tutorial.
+
+Change:
+
+```lua
+target("my-plugin") 
+```
+
+to:
+
+```lua
+target("simple-dimensions") 
+```
+
+Under the target section, add:
+
+```lua
+add_packages("more-dimensions")
+```
+
+Then use the following command to initially build and download dependencies. The waiting time may be long, so you can let it run in the background while continuing with the tutorial:
+
+```bash
+xmake -y
+```
+
+## Creating a Dimension
+
+Open the `MyPlugin.cpp` file in Vscode.
+
+Import the header files:
+
+```cpp
+#include "ll/api/event/server/ServerStartedEvent.h"
+#include "more_dimensions/api/dimension/CustomDimensionManager.h"
+#include "more_dimensions/api/dimension/SimpleCustomDimension.h"
+```
+
+Add the following content at the end of the file:
+
+```cpp
+static bool reg = [] {
+    using namespace ll::event;
+    // Use the server start event provided by ll to trigger dimension creation. You can also use commands in the game to trigger dimension creation.
+    EventBus::getInstance().emplaceListener<ServerStartedEvent>([](ServerStartedEvent&) {
+
+        // Use 345 as the terrain seed to generate an Overworld type dimension
+        more_dimensions::CustomDimensionManager::getInstance().addDimension<more_dimensions::SimpleCustomDimension>(
+            "newDimension", 345
+        );
+
+        // Use 345 as the terrain seed to generate a Flat type dimension
+        more_dimensions::CustomDimensionManager::getInstance()
+            .addDimension<more_dimensions::SimpleCustomDimension>("newFlatDimension", 345, GeneratorType::Flat);
+
+        // Use 345 as the terrain seed to generate a Nether type dimension
+        more_dimensions::CustomDimensionManager::getInstance()
+            .addDimension<more_dimensions::SimpleCustomDimension>("newNetherDimension", 345, GeneratorType::Nether);
+
+        // Use 345 as the terrain seed to generate a TheEnd type dimension
+        more_dimensions::CustomDimensionManager::getInstance()
+            .addDimension<more_dimensions::SimpleCustomDimension>("newTheEndDimension", 345, GeneratorType::TheEnd);
+
+        // Use 345 as the terrain seed to generate a Void type dimension. The seed setting here will be invalid as the seed only affects terrain.
+        more_dimensions::CustomDimensionManager::getInstance()
+            .addDimension<more_dimensions::SimpleCustomDimension>("newVoidDimension", 345, GeneratorType::Void);
+    });
+    return true;
+}();
+```
+
+The simple dimension class registration accepts three parameters. These three parameters come from two different functions. The first `name` is the first parameter of the SimpleCustomDimension constructor, and the second and third parameters come from the SimpleCustomDimension::generateNewData function.
+
+You can understand this by looking at the implementation of CustomDimensionManager::addDimension(std::string const& dimName, Args&&... args).
+
+## Building and Using
+
+After writing the above, you have completed the steps to create a new dimension. Now we can place it into a BDS with levilamina and experience it.
+
+Execute the following command to build the plugin:
+
+```bash
+xmake
+```
+
+If successful, there will be a `bin` folder in the root directory of the plugin, containing a `simple-dimensions` folder, which is the packaged plugin.
+
+Simply copy the `nxn-border-terrain` folder and place it into the `BDS directory/plugins` folder. Also, remember to put [more-dimensions](https://github.com/LiteLDev/MoreDimensions/releases) inside as well.
+
+Next, start the BDS. For more details on ll installation, please refer to [levilamina installation](https://levilamina.liteldev.com/zh/install/).
+
+After starting the BDS, if the dimension is successfully created, a JSON file recording dimension information will be generated in the save directory:
+![Image 6](images/flat-gen-village/Snipaste_2024-03-13_05-09-46.png)
+
+Do not modify this file manually, as it might cause data loss in the save.
+
+Once in the game, you can use the tp command to teleport to the custom dimension. The dimension parameter in the tp command will have corresponding parameter completions. Here is an example:
+
+```
+tp ~ 100 ~ new_dimension
+```
+
+If everything goes well, you should be able to teleport to the corresponding dimension successfully.
+
+## Seed Explanation
+
+In the construction of the SimpleCustomDimension, a seed parameter is passed in, but this only affects the dimension's terrain, as will be demonstrated in subsequent tutorials.
+
+Why does it not affect the structures in the dimension? Because structure generation is determined by the seed in the server configuration file `server.properties` or the seed randomly generated when the save was created.
+
+## Example Files for This Tutorial
+
+This tutorial is quite simple, so no example files are provided.
