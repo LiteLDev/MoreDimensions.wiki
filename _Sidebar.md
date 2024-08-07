@@ -8,7 +8,7 @@
 
 * [Develop](https://github.com/LiteLDev/MoreDimensions/wiki/Develop)
 
-* [API Reference](https://github.com/LiteLDev/MoreDimensions/wiki/API_Reference)
+* [API Reference](https://github.com/LiteLDev/MoreDimensions/wiki/API-Reference)
 
 ## Example
 
