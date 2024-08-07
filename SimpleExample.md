@@ -175,7 +175,7 @@ xmake
 
 如无意外在插件根目录下会有个`bin`文件夹，里面会有个`simple-dimensions`文件夹，这就是已经打包好的插件
 
-直接复制`nxn-border-terrain`这个文件夹，放到`BDS目录/plugins`文件夹内，同时，也记得把[more-dimensions](https://github.com/LiteLDev/MoreDimensions/releases)也放进去
+直接复制`simple-dimensions`这个文件夹，放到`BDS目录/plugins`文件夹内，同时，也记得把[more-dimensions](https://github.com/LiteLDev/MoreDimensions/releases)也放进去
 
 接下来启动BDS即可，关于ll的安装请看这里[levilamina安装](https://levilamina.liteldev.com/zh/install/)
 
@@ -377,7 +377,7 @@ xmake
 
 If successful, there will be a `bin` folder in the root directory of the plugin, containing a `simple-dimensions` folder, which is the packaged plugin.
 
-Simply copy the `nxn-border-terrain` folder and place it into the `BDS directory/plugins` folder. Also, remember to put [more-dimensions](https://github.com/LiteLDev/MoreDimensions/releases) inside as well.
+Simply copy the `simple-dimensions` folder and place it into the `BDS directory/plugins` folder. Also, remember to put [more-dimensions](https://github.com/LiteLDev/MoreDimensions/releases) inside as well.
 
 Next, start the BDS. For more details on ll installation, please refer to [levilamina installation](https://levilamina.liteldev.com/zh/install/).
 
