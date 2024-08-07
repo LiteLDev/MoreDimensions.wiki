@@ -6,7 +6,7 @@
 
 * [Install](https://github.com/LiteLDev/MoreDimensions/wiki/Install)
 
-* [Develop](https://github.com/LiteLDev/MoreDimensions/wiki/Develop)
+* [API Reference](https://github.com/LiteLDev/MoreDimensions/wiki/Develop)
 
 ## Example
 
