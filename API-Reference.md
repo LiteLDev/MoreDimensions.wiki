@@ -2,15 +2,40 @@
 
 # API List
 
-* [CustomDimensionManager.h](https://github.com/LiteLDev/MoreDimensions/blob/develop/src/more_dimensions/api/dimension/CustomDimensionManager.h)
+* [CustomDimensionManager.h](#CustomDimensionManager.h)
 
-  * more_dimensions::CustomDimensionManager::addDimension
+  * [more_dimensions::CustomDimensionManager](#)
 
-  * more_dimensions::CustomDimensionManager::getDimensionIdFromName(Deprecated)
+    * [addDimension](#)
 
-* [SimpleCustomDimension.h](https://github.com/LiteLDev/MoreDimensions/blob/develop/src/more_dimensions/api/dimension/SimpleCustomDimension.h)
+    * [getDimensionIdFromName(Deprecated)](#)
 
-  * more_dimensions::CustomDimensionManager::addDimension
+* [SimpleCustomDimension.h](#SimpleCustomDimension.h)
 
-  * more_dimensions::CustomDimensionManager::getDimensionIdFromName(Deprecated)
+  * [more_dimensions::SimpleCustomDimension](#)
 
+    * [generateNewData](#)
+
+    * [SimpleCustomDimension](#)
+  
+    * [init](#)
+  
+    * [createGenerator](#)
+  
+    * [upgradeLevelChunk](#)
+  
+    * [fixWallChunk](#)
+  
+    * [levelChunkNeedsUpgrade](#)
+  
+    * [_upgradeOldLimboEntity](#)
+  
+    * [translatePosAcrossDimension](#)
+  
+    * [_wrapStorageForVersionCompatibility](#)
+  
+    * [getBrightnessDependentFogColor](#)
+  
+    * [getCloudHeight](#)
+  
+    * [hasPrecipitationFog](#)
