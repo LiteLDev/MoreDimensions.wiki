@@ -61,7 +61,7 @@ DimensionType addDimension(std::string const& dimName, Args&&... args)
 
 `args`的参数则是依据维度类中的`generateNewData`来定
 
-例如MoreDimensions中的`SimpleCustomDimension::generateNewData`接受一个uint的seed和一个GeneratorType的生成类型，那么这里这么调用：
+例如MoreDimensions中的`SimpleCustomDimension::generateNewData`接受一个uint的seed参数和一个GeneratorType的生成类型参数，那么这里这么调用：
 ```C++
 more_dimensions::CustomDimensionManager::getInstance()
     .addDimension<more_dimensions::SimpleCustomDimension>("Dimensin Name", 12345678, GeneratorType::Flat);
@@ -273,7 +273,7 @@ void SimpleCustomDimension::upgradeLevelChunk(ChunkSource& cs, LevelChunk& lc, L
 
 这是一个覆写函数
 
-获取一个云的高度，在BDS中的作用未知
+获取云的高度，在BDS中的作用未知
 
 ### hasPrecipitationFog
 
