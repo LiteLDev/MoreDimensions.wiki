@@ -1,3 +1,5 @@
+### [English](https://github.com/liteldev/MoreDimensions/wiki/API-Relence(English))
+
 # API List
 
 * [CustomDimensionManager.h](#customdimensionmanagerhmore_dimensionscustomdimensionmanager)
