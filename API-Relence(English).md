@@ -1,3 +1,43 @@
+# API List
+
+* [CustomDimensionManager.h](#customdimensionmanagerhmore_dimensionscustomdimensionmanager)
+
+  * [more_dimensions::CustomDimensionManager](#customdimensionmanagerhmore_dimensionscustomdimensionmanager)
+
+    * [addDimension](#addDimension)
+
+    * [getDimensionIdFromName(Deprecated)](#getDimensionIdFromNameDeprecated)
+
+* [SimpleCustomDimension.h](#SimpleCustomDimensionhmore_dimensionsSimpleCustomDimension)
+
+  * [more_dimensions::SimpleCustomDimension](#SimpleCustomDimensionhmore_dimensionsSimpleCustomDimension)
+
+    * [generateNewData](#generateNewData)
+
+    * [SimpleCustomDimension](#SimpleCustomDimension)
+  
+    * [init](#init)
+  
+    * [createGenerator](#createGenerator)
+  
+    * [upgradeLevelChunk](#upgradeLevelChunk)
+  
+    * [fixWallChunk](#fixWallChunk)
+  
+    * [levelChunkNeedsUpgrade](#levelChunkNeedsUpgrade)
+  
+    * [_upgradeOldLimboEntity](#_upgradeOldLimboEntity)
+  
+    * [translatePosAcrossDimension](#translatePosAcrossDimension)
+  
+    * [_wrapStorageForVersionCompatibility](#_wrapStorageForVersionCompatibility)
+  
+    * [getBrightnessDependentFogColor](#getBrightnessDependentFogColor)
+  
+    * [getCloudHeight](#getCloudHeight)
+  
+    * [hasPrecipitationFog](#hasPrecipitationFog)
+
 # API
 
 ## CustomDimensionManager.h(more_dimensions::CustomDimensionManager)
