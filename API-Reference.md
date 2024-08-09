@@ -136,7 +136,9 @@ SimpleCustomDimension::SimpleCustomDimension(std::string const& name, DimensionF
 }
 ```
 
-实例化函数内，最小程度初始化的成员变量有：`mDefaultBrightness`，`mSeaLevel`，`mHasWeather`，`mDimensionBrightnessRamp`如果你有自定义的变量也记得初始化
+实例化函数内，最小程度初始化的成员变量有：`mDefaultBrightness`，`mSeaLevel`，`mHasWeather`，`mDimensionBrightnessRamp`
+
+如果你有自定义的变量，最好也初始化它们
 
 ```C++
 SimpleCustomDimension::SimpleCustomDimension(std::string const& name, DimensionFactoryInfo const& info)
@@ -167,12 +169,16 @@ SimpleCustomDimension::SimpleCustomDimension(std::string const& name, DimensionF
 
 查看示例代码你会发现，最后后调用了`buildBrightnessRamp()`，这也是必须的
 
+对于`mDimensionBrightnessRamp`的赋值，如果你不知道有什么用或者用不上，使用`OverworldBrightnessRamp`构建一个即可
+
 
 ### init
 
 ```C++
 void init(br::worldgen::StructureSetRegistry const& structureSetRegistry)
 ```
+
+这是一个覆写函数
 
 维度初始化时会调用，必须调用父类`Dimension`的`init`函数。
 
@@ -187,20 +193,90 @@ void SimpleCustomDimension::init(br::worldgen::StructureSetRegistry const& struc
 
 ### createGenerator
 
+```C++
+std::unique_ptr<WorldGenerator> createGenerator(br::worldgen::StructureSetRegistry const&)
+```
+
+这是一个覆写函数
+
+创建一个这个维度地形结构生成的WorldGenerator对象
+
+如果你需要自定义维度的地形，从这个`WorldGenerator`入手即可，本示例代码则是根据选择的地形类型，选择原版不同的地形生成器
+
+其详细说明可以查看Wiki的示例插件[FlatGeneratedVillages](https://github.com/LiteLDev/MoreDimensions/wiki/FlatGeneratedVillages#worldgenerator%E7%94%9F%E6%88%90%E5%99%A8%E9%83%A8%E5%88%86)的WorldGenerator部分
+
+另有以Flat世界类型的地皮系统地形[generator-terrain](https://github.com/liteldev/MoreDimensions/tree/develop/src/test/generator/generator-terrain)
+
+本示例类展示了如何去创建一个BDS可用的WorldGenerator对象，内容较长，请查看[源码](https://github.com/liteldev/MoreDimensions/blob/6fe65ded229cc03a5d3728bdde487d07a9cb58a7/src/more_dimensions/api/dimension/SimpleCustomDimension.cpp#L67-L139)
+
 ### upgradeLevelChunk
+
+这是一个覆写函数
+
+```C++
+void upgradeLevelChunk(ChunkSource& chunkSource, LevelChunk& oldLc, LevelChunk& newLc)
+```
+
+对旧区块的更新
+
+此函数主要针对旧版本区块的更新，例如1.18时的洞穴更新，对旧区块y0附近基岩进行替换，y0以下高度的空间填充
+
+如果没有特别需要，按照本示例类写即可：
+
+```C++
+void SimpleCustomDimension::upgradeLevelChunk(ChunkSource& cs, LevelChunk& lc, LevelChunk& generatedChunk) {
+    auto blockSource = BlockSource(getLevel(), *this, cs, false, true, false);
+    VanillaLevelChunkUpgrade::_upgradeLevelChunkViaMetaData(lc, generatedChunk, blockSource);
+    VanillaLevelChunkUpgrade::_upgradeLevelChunkLegacy(lc, blockSource);
+}
+```
 
 ### fixWallChunk
 
+这是一个覆写函数
+
+目前尚未研究其作用
+
 ### levelChunkNeedsUpgrade
+
+这是一个覆写函数
+
+目前尚未研究其作用
 
 ### _upgradeOldLimboEntity
 
+这是一个覆写函数
+
+目前尚未研究其作用
+
 ### translatePosAcrossDimension
+
+这是一个覆写函数
+
+不同维度之间坐标的转换
+
+在原版中，`Nether`的坐标是`Overworld`坐标的八倍，就是由此函数进行转换
 
 ### _wrapStorageForVersionCompatibility
 
+这是一个覆写函数
+
+目前尚未研究其作用
+
 ### getBrightnessDependentFogColor
+
+这是一个覆写函数
+
+目前尚未研究其作用
 
 ### getCloudHeight
 
+这是一个覆写函数
+
+获取一个云的高度，在BDS中的作用未知
+
 ### hasPrecipitationFog
+
+这是一个覆写函数
+
+目前尚未研究其作用
