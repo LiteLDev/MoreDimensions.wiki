@@ -18,25 +18,25 @@
   
     * [init](#init)
   
-    * [createGenerator](#)
+    * [createGenerator](#createGenerator)
   
-    * [upgradeLevelChunk](#)
+    * [upgradeLevelChunk](#upgradeLevelChunk)
   
-    * [fixWallChunk](#)
+    * [fixWallChunk](#fixWallChunk)
   
-    * [levelChunkNeedsUpgrade](#)
+    * [levelChunkNeedsUpgrade](#levelChunkNeedsUpgrade)
   
-    * [_upgradeOldLimboEntity](#)
+    * [_upgradeOldLimboEntity](#_upgradeOldLimboEntity)
   
-    * [translatePosAcrossDimension](#)
+    * [translatePosAcrossDimension](#translatePosAcrossDimension)
   
-    * [_wrapStorageForVersionCompatibility](#)
+    * [_wrapStorageForVersionCompatibility](#_wrapStorageForVersionCompatibility)
   
-    * [getBrightnessDependentFogColor](#)
+    * [getBrightnessDependentFogColor](#getBrightnessDependentFogColor)
   
-    * [getCloudHeight](#)
+    * [getCloudHeight](#getCloudHeight)
   
-    * [hasPrecipitationFog](#)
+    * [hasPrecipitationFog](#hasPrecipitationFog)
     
 # API
 
