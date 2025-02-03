@@ -238,8 +238,6 @@ std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldg
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
 
-    // 必须调用，初始化生成器
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 
@@ -467,8 +465,8 @@ FlatVillageGenerator::FlatVillageGenerator(Dimension& dimension, uint seed, Json
 
 bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     ChunkPos chunkPos;
-    chunkPos.x      = neighborhood.getArea().mBounds.min.x;
-    chunkPos.z      = neighborhood.getArea().mBounds.min.z;
+    chunkPos.x      = neighborhood.getArea().mBounds.mMin.x;
+    chunkPos.z      = neighborhood.getArea().mBounds.mMin.z;
     auto levelChunk = neighborhood.getExistingChunk(chunkPos);
     auto seed = getLevel().getSeed();
 
@@ -476,7 +474,7 @@ bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     auto lockChunk =
         levelChunk->getDimension().mPostProcessingManager->tryLock(levelChunk->getPosition(), neighborhood);
 
-    if (!lockChunk) {
+    if (!lockChunk.has_value()) {
         return false;
     }
     BlockSource blockSource(getLevel(), neighborhood.getDimension(), neighborhood, false, true, true);
@@ -490,6 +488,8 @@ bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     WorldGenerator::postProcessStructureFeatures(blockSource, random, chunkPosL.x, chunkPosL.z);
     // 处理其它单体结构，比如沉船，这里不是必须
     WorldGenerator::postProcessStructures(blockSource, random, chunkPosL.x, chunkPosL.z);
+    // 1.21.50.10 起，有更改，需添加以下调用
+    levelChunk->finalizePostProcessing();
     return true;
 }
 
@@ -593,8 +593,6 @@ std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldg
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
 
-    // 必须调用，初始化生成器
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 ```
@@ -632,8 +630,6 @@ FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& 
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), structureMap);
 
-    // 必须调用，初始化生成器
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 ```
@@ -670,7 +666,7 @@ locate structure village
 
 不建议你不看以上教程就下载示例文件，先跟教程走一遍再下载
 
-[点此下载](example_files/flat-gen-village.7z)
+[点此下载(不适用1.21.50.10之后版本，请查看仓库内test文件)](example_files/flat-gen-village.7z)
 
 # Generating Villages in a Superflat Dimension
 
@@ -909,8 +905,6 @@ std::unique_ptr<WorldGenerator> FlatVillageDimension::createGenerator(br::worldg
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
 
-    // Must call, initialize the generator
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 
@@ -1135,8 +1129,8 @@ FlatVillageGenerator::FlatVillageGenerator(Dimension& dimension, uint seed, Json
 
 bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     ChunkPos chunkPos;
-    chunkPos.x      = neighborhood.getArea().mBounds.min.x;
-    chunkPos.z      = neighborhood.getArea().mBounds.min.z;
+    chunkPos.x      = neighborhood.getArea().mBounds.mMin.x;
+    chunkPos.z      = neighborhood.getArea().mBounds.mMin.z;
     auto levelChunk = neighborhood.getExistingChunk(chunkPos);
     auto seed = getLevel().getSeed();
 
@@ -1144,7 +1138,7 @@ bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     auto lockChunk =
         levelChunk->getDimension().mPostProcessingManager->tryLock(levelChunk->getPosition(), neighborhood);
 
-    if (!lockChunk) {
+    if (!lockChunk.has_value()) {
         return false;
     }
     BlockSource blockSource(getLevel(), neighborhood.getDimension(), neighborhood, false, true, true);
@@ -1158,6 +1152,8 @@ bool FlatVillageGenerator::postProcess(ChunkViewSource& neighborhood) {
     WorldGenerator::postProcessStructureFeatures(blockSource, random, chunkPosL.x, chunkPosL.z);
     // Process other individual structures, such as shipwrecks, this is not mandatory
     WorldGenerator::postProcessStructures(blockSource, random, chunkPosL.x, chunkPosL.z);
+    // There are changes since 1.21.50.10. You need to add the following call
+    levelChunk->finalizePostProcessing();
     return true;
 }
 
@@ -1262,8 +1258,6 @@ Generator> FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegis
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), {});
 
-    // Must call to initialize the generator
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 ```
@@ -1301,8 +1295,6 @@ FlatVillageDimension::createGenerator(br::worldgen::StructureSetRegistry const& 
     worldGenerator->getStructureFeatureRegistry().mChunkGeneratorStructureState =
         br::worldgen::ChunkGeneratorStructureState::createFlat(seed, worldGenerator->getBiomeSource(), structureMap);
 
-    // Must call to initialize the generator
-    worldGenerator->init();
     return std::move(worldGenerator);
 }
 ```
@@ -1339,4 +1331,4 @@ No matter what seed you set in the example parameters, it will not affect the re
 
 It is not recommended to download the example files without following the above tutorial. Go through the tutorial first and then download.
 
-[Click here to download](example_files/flat-gen-village.7z)
+[Click here to download, Not applicable from 1.21.50.10, please check the test file in the repository](example_files/flat-gen-village.7z)
