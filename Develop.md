@@ -8,11 +8,11 @@
 
 在你的项目里添加以下内容来导入本插件
 ```lua
-add_requires("more-dimension")
+add_requires("more-dimensions")
 ```
 以上默认导入的是最新版本，如果你需要导入某一版本：
 ```lua
-add_requires("more-dimension x.x.x")
+add_requires("more-dimensions x.x.x")
 ```
 其中`x.x.x`为版本号，然后在你需要使用的文件导入
 ```cpp
@@ -40,11 +40,11 @@ When developing new dimensions that depend on this plugin, I recommend using xma
 
 In your project, add the following content to import this plugin:
 ```lua
-add_requires("more-dimension")
+add_requires("more-dimensions")
 ```
 By default, this imports the latest version. If you need to import a specific version:
 ```lua
-add_requires("more-dimension x.x.x")
+add_requires("more-dimensions x.x.x")
 ```
 Replace `x.x.x` with the desired version. Then, in the files where you need to use it, include:
 ```cpp
